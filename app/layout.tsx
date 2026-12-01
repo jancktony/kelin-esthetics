@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     description: "Faciales y masajes en Riohacha, La Guajira. Agenda por WhatsApp.",
     locale: "es_CO",
     type: "website",
-    images: ["/marca/logo.webp"],
+    images: ["/marca/monograma.webp"],
   },
 };
 

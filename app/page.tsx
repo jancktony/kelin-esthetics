@@ -89,14 +89,8 @@ export default function Inicio() {
             </div>
           </div>
           <div className="hero-logo">
-            <Image
-              src="/marca/logo.webp"
-              alt="Logo de Kelin Esthetics"
-              width={520}
-              height={479}
-              priority
-              sizes="(max-width: 760px) 70vw, 40vw"
-            />
+            <Image src="/marca/monograma.webp" alt="" width={240} height={192} priority className="hero-k" />
+            <p className="hero-nombre" aria-label="Kelin Esthetics">Kelin Esthetics</p>
           </div>
         </section>
 
