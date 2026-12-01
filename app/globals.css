@@ -227,7 +227,8 @@ a { color: inherit; text-underline-offset: 0.22em; text-decoration-thickness: 1p
   padding: 4rem var(--margen) 7rem; text-align: center;
   display: grid; justify-items: center; gap: 1rem; font-size: 0.95rem;
 }
-.pie-logo { width: 9rem; margin-bottom: 0.5rem; }
+.pie-logo { width: 5.5rem; }
+.pie-nombre { font-family: var(--serif); font-size: 1.9rem; color: var(--papel); margin-bottom: 0.5rem; }
 .pie-legal { font-size: 0.8rem; max-width: 40rem; opacity: 0.85; }
 @media (min-width: 860px) { .pie { padding-bottom: 4rem; } }
 

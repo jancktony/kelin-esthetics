@@ -58,7 +58,7 @@ export default function Inicio() {
 
       <header className="cabecera">
         <a className="marca" href="#inicio" aria-label="Kelin Esthetics, inicio">
-          <Image src="/marca/monograma-kelin-transparente.png" alt="" width={1021} height={815} className="marca-k" priority />
+          <Image src="/marca/monograma.webp" alt="" width={240} height={192} className="marca-k" priority />
           <span className="marca-nombre">Kelin Esthetics</span>
         </a>
         <nav aria-label="Principal" className="nav">
@@ -90,10 +90,10 @@ export default function Inicio() {
           </div>
           <div className="hero-logo">
             <Image
-              src="/marca/logo-kelin-esthetics-transparente.png"
+              src="/marca/logo.webp"
               alt="Logo de Kelin Esthetics"
-              width={1022}
-              height={941}
+              width={520}
+              height={479}
               priority
               sizes="(max-width: 760px) 70vw, 40vw"
             />
@@ -204,7 +204,8 @@ export default function Inicio() {
       </main>
 
       <footer className="pie">
-        <Image src="/marca/logo-kelin-esthetics-claro-transparente.png" alt="Kelin Esthetics" width={1022} height={941} className="pie-logo" />
+        <Image src="/marca/monograma.webp" alt="" width={240} height={192} className="pie-logo" />
+        <p className="pie-nombre">Kelin Esthetics</p>
         <p>
           Centro de estética en {negocio.ciudad}. Tratamientos cosméticos no médicos.
         </p>
