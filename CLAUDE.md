@@ -27,3 +27,7 @@ Dirección exacta y horarios, precios reales, aparatología con aval INVIMA, cer
 - No inventar datos. Lo que falte se muestra como "Por conectar" y los precios de ejemplo se marcan como tales.
 - Los PNG transparentes salen del JPG original. Si la clienta tiene el archivo vectorial (SVG, AI o PDF), se prefiere ese.
 - Reservas por WhatsApp: los botones deben abrir `https://wa.me/573245321414?text=` con un mensaje prellenado según el servicio.
+
+## Publicación
+- Repositorio: https://github.com/jancktony/kelin-esthetics (rama `main`)
+- Vercel: proyecto `kelin-esthetics` conectado al repositorio. Cada push a `main` se publica en https://kelin-esthetics.vercel.app
