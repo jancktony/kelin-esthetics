@@ -31,3 +31,6 @@ Dirección exacta y horarios, precios reales, aparatología con aval INVIMA, cer
 ## Publicación
 - Repositorio: https://github.com/jancktony/kelin-esthetics (rama `main`)
 - Vercel: proyecto `kelin-esthetics` conectado al repositorio. Cada push a `main` se publica en https://kelin-esthetics.vercel.app
+
+## Working preferences
+- Antes de publicar cualquier cambio, mostrar una vista previa (artefacto) y esperar la aprobación de la persona; nunca hacer push a `main` ni desplegar sin ese visto bueno.

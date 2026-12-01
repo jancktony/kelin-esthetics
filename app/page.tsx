@@ -1,18 +1,23 @@
 import Image from "next/image";
-import { corporales, enlaceWhatsApp, faciales, negocio, preguntas, type Servicio } from "@/lib/negocio";
+import { leerContenido } from "@/lib/contenido";
+import type { Servicio } from "@/lib/tipos";
+import { campanaVisible, enlaceWhatsApp, telefonoVisible } from "@/lib/util";
 import BarraMovil from "./barra-movil";
 import { IconoChat, IconoFlecha, IconoInstagram, IconoUbicacion } from "./iconos";
 
-function BotonWhatsApp({ mensaje, children, variante = "oscuro" }: { mensaje?: string; children: React.ReactNode; variante?: "oscuro" | "claro" }) {
+// La página se regenera al guardar en el panel y, además, cada hora (para que la campaña se apague sola).
+export const revalidate = 3600;
+
+function BotonWhatsApp({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <a className={`boton boton-${variante}`} href={enlaceWhatsApp(mensaje)} target="_blank" rel="noopener noreferrer">
+    <a className="boton boton-oscuro" href={href} target="_blank" rel="noopener noreferrer">
       <IconoChat className="icono" />
       <span>{children}</span>
     </a>
   );
 }
 
-function ListaServicios({ servicios }: { servicios: Servicio[] }) {
+function ListaServicios({ servicios, whatsapp }: { servicios: Servicio[]; whatsapp: string }) {
   return (
     <ul className="servicios" role="list">
       {servicios.map((s) => (
@@ -21,14 +26,18 @@ function ListaServicios({ servicios }: { servicios: Servicio[] }) {
           <div className="servicio-cuerpo">
             <p className="servicio-resumen">{s.resumen}</p>
             <dl className="servicio-datos">
-              <div>
-                <dt>Ideal para</dt>
-                <dd>{s.paraQuien}</dd>
-              </div>
-              <div>
-                <dt>Frecuencia</dt>
-                <dd>{s.frecuencia}</dd>
-              </div>
+              {s.paraQuien && (
+                <div>
+                  <dt>Ideal para</dt>
+                  <dd>{s.paraQuien}</dd>
+                </div>
+              )}
+              {s.frecuencia && (
+                <div>
+                  <dt>Frecuencia</dt>
+                  <dd>{s.frecuencia}</dd>
+                </div>
+              )}
               <div>
                 <dt>Valor</dt>
                 <dd>{s.precio ?? "Pregúntalo por WhatsApp"}</dd>
@@ -37,7 +46,7 @@ function ListaServicios({ servicios }: { servicios: Servicio[] }) {
             {s.nota && <p className="servicio-nota">{s.nota}</p>}
             <a
               className="enlace-agendar"
-              href={enlaceWhatsApp(`¡Hola Kelin! Quiero agendar: ${s.nombre}.`)}
+              href={enlaceWhatsApp(whatsapp, `¡Hola Kelin! Quiero agendar: ${s.nombre}.`)}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -51,22 +60,36 @@ function ListaServicios({ servicios }: { servicios: Servicio[] }) {
   );
 }
 
-export default function Inicio() {
+export default async function Inicio() {
+  const { negocio, kelin, campana, categorias, preguntas } = await leerContenido();
+  const wa = negocio.whatsapp;
+  const cats = categorias
+    .map((c) => ({ ...c, servicios: c.servicios.filter((s) => s.visible) }))
+    .filter((c) => c.servicios.length > 0);
+
   return (
     <>
       <a className="saltar" href="#contenido">Saltar al contenido</a>
 
+      {campanaVisible(campana) && (
+        <a className="campana" href={enlaceWhatsApp(wa, campana.mensaje)} target="_blank" rel="noopener noreferrer">
+          <strong>{campana.titulo}.</strong> {campana.texto && <span>{campana.texto}</span>}{" "}
+          <span className="campana-accion">Agenda tu cita</span>
+        </a>
+      )}
+
       <header className="cabecera">
-        <a className="marca" href="#inicio" aria-label="Kelin Esthetics, inicio">
+        <a className="marca" href="#inicio" aria-label={`${negocio.nombre}, inicio`}>
           <Image src="/marca/monograma.webp" alt="" width={240} height={192} className="marca-k" priority />
-          <span className="marca-nombre">Kelin Esthetics</span>
+          <span className="marca-nombre">{negocio.nombre}</span>
         </a>
         <nav aria-label="Principal" className="nav">
-          <a href="#faciales">Faciales</a>
-          <a href="#corporales">Corporales</a>
+          {cats.map((c) => (
+            <a key={c.id} href={`#${c.id}`}>{c.titulo}</a>
+          ))}
           <a href="#visitanos">Visítanos</a>
         </nav>
-        <a className="boton boton-oscuro boton-chico" href={enlaceWhatsApp()} target="_blank" rel="noopener noreferrer">
+        <a className="boton boton-oscuro boton-chico" href={enlaceWhatsApp(wa)} target="_blank" rel="noopener noreferrer">
           Agendar
         </a>
       </header>
@@ -78,37 +101,43 @@ export default function Inicio() {
               Tu piel, <em>en buenas manos.</em>
             </h1>
             <p className="hero-sub">
-              Faciales y masajes en {negocio.ciudad}, con la atención personal de Kelin. Te explicamos qué hace cada
-              tratamiento y qué no, antes de empezar.
+              Cuidado facial, corporal, de cejas y pestañas en {negocio.ciudad}, con la atención personal de Kelin. Te
+              explicamos qué hace cada tratamiento y qué no, antes de empezar.
             </p>
             <div className="hero-acciones">
-              <BotonWhatsApp>Agenda por WhatsApp</BotonWhatsApp>
-              <a className="enlace-suave" href="#faciales">
+              <BotonWhatsApp href={enlaceWhatsApp(wa)}>Agenda por WhatsApp</BotonWhatsApp>
+              <a className="enlace-suave" href={cats[0] ? `#${cats[0].id}` : "#visitanos"}>
                 Ver tratamientos
               </a>
             </div>
           </div>
           <div className="hero-logo">
             <Image src="/marca/monograma.webp" alt="" width={240} height={192} priority className="hero-k" />
-            <p className="hero-nombre" aria-label="Kelin Esthetics">Kelin Esthetics</p>
+            <p className="hero-nombre">{negocio.nombre}</p>
+            {negocio.lema && <p className="hero-lema">{negocio.lema}</p>}
           </div>
         </section>
 
-        <section className="bloque" id="faciales" aria-labelledby="t-faciales">
-          <div className="bloque-intro">
-            <h2 id="t-faciales">Faciales</h2>
-            <p>Para limpiar, hidratar y calmar. Elegimos productos y pasos según cómo esté tu piel ese día.</p>
+        <section className="kelin" aria-labelledby="t-kelin">
+          <div className="kelin-foto">
+            <Image src={kelin.foto} alt="Kelin, de Kelin Esthetics" width={800} height={1000} sizes="(max-width: 860px) 90vw, 26rem" />
           </div>
-          <ListaServicios servicios={faciales} />
+          <div className="kelin-texto">
+            <h2 id="t-kelin">{kelin.titulo}</h2>
+            {kelin.texto && <p>{kelin.texto}</p>}
+            <BotonWhatsApp href={enlaceWhatsApp(wa, "¡Hola Kelin! Quiero agendar una cita contigo.")}>Agenda con Kelin</BotonWhatsApp>
+          </div>
         </section>
 
-        <section className="bloque bloque-oscuro" id="corporales" aria-labelledby="t-corporales">
-          <div className="bloque-intro">
-            <h2 id="t-corporales">Corporales</h2>
-            <p>Para descansar o para moldear. Tú decides el objetivo; nosotras te decimos qué esperar.</p>
-          </div>
-          <ListaServicios servicios={corporales} />
-        </section>
+        {cats.map((c) => (
+          <section key={c.id} className={`bloque${c.oscuro ? " bloque-oscuro" : ""}`} id={c.id} aria-labelledby={`t-${c.id}`}>
+            <div className="bloque-intro">
+              <h2 id={`t-${c.id}`}>{c.titulo}</h2>
+              {c.intro && <p>{c.intro}</p>}
+            </div>
+            <ListaServicios servicios={c.servicios} whatsapp={wa} />
+          </section>
+        ))}
 
         <section className="bloque honestidad" aria-labelledby="t-honestidad">
           <h2 id="t-honestidad">Lo que te prometemos, y lo que no</h2>
@@ -152,17 +181,19 @@ export default function Inicio() {
           </ol>
         </section>
 
-        <section className="bloque preguntas" aria-labelledby="t-preguntas">
-          <h2 id="t-preguntas">Preguntas frecuentes</h2>
-          <div className="acordeon">
-            {preguntas.map((q) => (
-              <details key={q.p}>
-                <summary>{q.p}</summary>
-                <p>{q.r}</p>
-              </details>
-            ))}
-          </div>
-        </section>
+        {preguntas.length > 0 && (
+          <section className="bloque preguntas" aria-labelledby="t-preguntas">
+            <h2 id="t-preguntas">Preguntas frecuentes</h2>
+            <div className="acordeon">
+              {preguntas.map((q) => (
+                <details key={q.p}>
+                  <summary>{q.p}</summary>
+                  <p>{q.r}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
 
         <section className="bloque visitanos" id="visitanos" aria-labelledby="t-visitanos">
           <h2 id="t-visitanos">Visítanos</h2>
@@ -179,19 +210,23 @@ export default function Inicio() {
               <div>
                 <dt><IconoChat className="icono" /> WhatsApp</dt>
                 <dd>
-                  <a href={enlaceWhatsApp()} target="_blank" rel="noopener noreferrer">{negocio.whatsappVisible}</a>
+                  <a href={enlaceWhatsApp(wa)} target="_blank" rel="noopener noreferrer">{telefonoVisible(wa)}</a>
                 </dd>
               </div>
-              <div>
-                <dt><IconoInstagram className="icono" /> Instagram</dt>
-                <dd>
-                  <a href={`https://www.instagram.com/${negocio.instagram}`} target="_blank" rel="noopener noreferrer">@{negocio.instagram}</a>
-                </dd>
-              </div>
+              {negocio.instagram && (
+                <div>
+                  <dt><IconoInstagram className="icono" /> Instagram</dt>
+                  <dd>
+                    <a href={`https://www.instagram.com/${negocio.instagram}`} target="_blank" rel="noopener noreferrer">
+                      @{negocio.instagram}
+                    </a>
+                  </dd>
+                </div>
+              )}
             </dl>
             <div className="cierre">
               <p className="cierre-frase">¿Lista para consentirte?</p>
-              <BotonWhatsApp>Escríbele a Kelin</BotonWhatsApp>
+              <BotonWhatsApp href={enlaceWhatsApp(wa)}>Escríbele a Kelin</BotonWhatsApp>
             </div>
           </div>
         </section>
@@ -199,16 +234,17 @@ export default function Inicio() {
 
       <footer className="pie">
         <Image src="/marca/monograma.webp" alt="" width={240} height={192} className="pie-logo" />
-        <p className="pie-nombre">Kelin Esthetics</p>
+        <p className="pie-nombre">{negocio.nombre}</p>
         <p>
-          Centro de estética en {negocio.ciudad}. Tratamientos cosméticos no médicos.
+          {negocio.lema || "Centro de estética"} en {negocio.ciudad}. Tratamientos cosméticos no médicos.
         </p>
         <p className="pie-legal">
-          Tus datos se usan solo para responder tu solicitud, según la Ley 1581 de 2012. © {new Date().getFullYear()} Kelin Esthetics.
+          Tus datos se usan solo para responder tu solicitud, según la Ley 1581 de 2012. © {new Date().getFullYear()}{" "}
+          {negocio.nombre}.
         </p>
       </footer>
 
-      <BarraMovil />
+      <BarraMovil href={enlaceWhatsApp(wa)} />
     </>
   );
 }

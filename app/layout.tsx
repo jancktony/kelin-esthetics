@@ -6,6 +6,7 @@ import "@fontsource-variable/manrope";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://kelin-esthetics.vercel.app"),
   title: "Kelin Esthetics · Faciales y masajes en Riohacha",
   description:
     "Limpieza facial, hidratación, control del acné, masaje relajante y masaje reductor en Riohacha, La Guajira. Agenda por WhatsApp.",
